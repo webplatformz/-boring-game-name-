@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { mockSupabase } from './supabaseMock'
 
 test('requires acknowledgement on the first visit and remembers it', ({ page }) => {
   const disclaimer = page.getByRole('dialog', { name: 'About this project' })
@@ -41,7 +42,8 @@ test('keeps the mobile acknowledgement visible with content scrolled to the top'
   expect(after?.y).toBeCloseTo(before?.y ?? 0, 0)
 })
 
-test('opens the disclaimer page from the footer and methodology page', ({ page }) => {
+test('opens the disclaimer page from the footer and methodology page', async ({ page }) => {
+  await mockSupabase(page)
   return page.addInitScript(() => {
     localStorage.setItem('bundeshaus-disclaimer-v1', 'acknowledged')
   })

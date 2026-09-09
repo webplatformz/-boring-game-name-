@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "noticeVersion": "2026-08-17.1",
-  "lastUpdated": "2026-08-17",
+  "noticeVersion": "2026-09-09.1",
+  "lastUpdated": "2026-09-09",
   "controller": {
     "name": "Lucas Schnüriger, Timo Spring",
     "privacyEmail": "bundeshauspack@gmail.com"
@@ -14,6 +14,17 @@
     ],
     "subprocessors": [
       "GitHub's published subprocessors"
+    ]
+  },
+  "backend": {
+    "provider": "Supabase (Postgres database and authentication)",
+    "purpose": "Stores each player's account and save data (packs, collection, achievement progress, Debate record, redeemed vouchers, collection preferences), so progress is no longer limited to one browser's local storage",
+    "accountModel": "An anonymous account is created automatically on first visit; no email, password or other identifying information is collected unless a player chooses to link a Google account for cross-device access",
+    "dataLocations": [
+      "Supabase's hosting region for this project and the locations described in its subprocessor documentation"
+    ],
+    "subprocessors": [
+      "Supabase's published subprocessors"
     ]
   },
   "analytics": {

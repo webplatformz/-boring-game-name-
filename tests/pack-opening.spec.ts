@@ -1,9 +1,11 @@
 import { expect, test, type Page } from '@playwright/test'
 import { CARD_MAX_W } from '../src/theme'
+import { mockSupabase } from './supabaseMock'
 
 const CARD_ASPECT = 336 / 504
 
 async function openFirstCard(page: Page) {
+  await mockSupabase(page)
   await page.addInitScript(() => {
     localStorage.setItem('bundeshaus-disclaimer-v1', 'acknowledged')
   })

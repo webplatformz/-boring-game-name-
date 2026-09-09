@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { DEFAULT_DEBATE_RECORD, mockSupabase, type SupabaseMock } from './supabaseMock'
 
 declare global {
   interface Window {
@@ -8,7 +9,8 @@ declare global {
 
 const OWNED_MEMBER_ID = 4053
 
-async function seedOwnedCard(page: Page, deterministic = false) {
+async function seedOwnedCard(page: Page, deterministic = false): Promise<SupabaseMock> {
+  const mock = await mockSupabase(page)
   await page.addInitScript(
     ({ memberId, deterministic }) => {
       localStorage.setItem('bundeshaus-disclaimer-v1', 'acknowledged')
@@ -38,6 +40,7 @@ async function seedOwnedCard(page: Page, deterministic = false) {
     { memberId: OWNED_MEMBER_ID, deterministic },
   )
   await page.goto('/')
+  return mock
 }
 
 async function startTrainingDebate(page: Page) {
@@ -67,17 +70,14 @@ test('selecting a card asks for the debate mode before matchmaking', async ({ pa
 test('a campaign starts at common and resumes after leaving Debate', async ({
   page,
 }) => {
-  await seedOwnedCard(page, true)
+  const mock = await seedOwnedCard(page, true)
   await page.getByRole('button', { name: 'DEBATE', exact: true }).click()
   await page.getByText('Thomas Aeschi', { exact: true }).click()
   await page.getByRole('button', { name: /START A CAMPAIGN/ }).click()
 
   await expect(page.getByText('STAGE 1/6 · COMMON')).toBeVisible()
   await expect(page.getByRole('button', { name: 'ATTACK', exact: true })).toBeEnabled()
-  const campaignId = await page.evaluate(() => {
-    const save = JSON.parse(localStorage.getItem('bundeshaus-pack-v1')!)
-    return save.campaign.id as string
-  })
+  const campaignId = (mock.getRow()?.save_state as { campaign: { id: string } }).campaign.id
 
   await page.getByRole('button', { name: 'EXIT', exact: true }).click()
   await page.getByRole('button', { name: 'DEBATE', exact: true }).click()
@@ -85,18 +85,14 @@ test('a campaign starts at common and resumes after leaving Debate', async ({
   await expect(page.getByText('STAGE 1/6 · COMMON')).toBeVisible()
   await expect(page.getByRole('button', { name: 'ATTACK', exact: true })).toBeEnabled()
   await expect
-    .poll(() =>
-      page.evaluate(() => {
-        const save = JSON.parse(localStorage.getItem('bundeshaus-pack-v1')!)
-        return save.campaign.id as string
-      }),
-    )
+    .poll(() => (mock.getRow()?.save_state as { campaign: { id: string } }).campaign.id)
     .toBe(campaignId)
 })
 
 test('banking a won campaign stage awards packs and exhausts one copy', async ({
   page,
 }) => {
+  const mock = await mockSupabase(page)
   await page.addInitScript(({ playerId }) => {
     localStorage.setItem('bundeshaus-disclaimer-v1', 'acknowledged')
     localStorage.setItem('bundeshaus-language-v1', 'en')
@@ -172,11 +168,14 @@ test('banking a won campaign stage awards packs and exhausts one copy', async ({
   await expect(page.getByTestId('debate-card-player')).toBeVisible()
   await expect(page.getByRole('button', { name: 'DONE' })).toBeVisible()
 
-  const save = await page.evaluate(() =>
-    JSON.parse(localStorage.getItem('bundeshaus-pack-v1')!),
-  )
+  await expect.poll(() => (mock.getRow()?.save_state as { packs?: number } | undefined)?.packs).toBe(12)
+  const save = mock.getRow()?.save_state as {
+    packs: number
+    campaign: unknown
+    debateExhaustion: Record<number, { count: number }>
+    campaignRecord: { campaignsBanked: number; packsAwarded: number }
+  }
   // One campaign pack plus the Bronze Safe Hands achievement reward.
-  expect(save.packs).toBe(12)
   expect(save.campaign).toBeNull()
   expect(save.debateExhaustion[OWNED_MEMBER_ID].count).toBe(1)
   expect(save.campaignRecord.campaignsBanked).toBe(1)
@@ -186,6 +185,7 @@ test('banking a won campaign stage awards packs and exhausts one copy', async ({
 test('resuming a locked campaign turn skips interrupted animations safely', async ({
   page,
 }) => {
+  const mock = await mockSupabase(page)
   await page.addInitScript(({ playerId }) => {
     localStorage.setItem('bundeshaus-disclaimer-v1', 'acknowledged')
     localStorage.setItem('bundeshaus-language-v1', 'en')
@@ -232,9 +232,7 @@ test('resuming a locked campaign turn skips interrupted animations safely', asyn
 
   await expect(page.getByTestId('debate-poll')).toContainText('TURN 2 / 5')
   await expect(page.getByRole('button', { name: 'ATTACK', exact: true })).toBeEnabled()
-  const campaign = await page.evaluate(() =>
-    JSON.parse(localStorage.getItem('bundeshaus-pack-v1')!).campaign,
-  )
+  const campaign = (mock.getRow()?.save_state as { campaign: { duel: { phase: string; turn: number; lastTurn: { playerAction: string; oppAction: string } } } }).campaign
   expect(campaign.duel.phase).toBe('awaiting-action')
   expect(campaign.duel.turn).toBe(2)
   expect(campaign.duel.lastTurn.playerAction).toBe('defend')
@@ -242,7 +240,7 @@ test('resuming a locked campaign turn skips interrupted animations safely', asyn
 })
 
 test('leaving Debate cancels the active turn and returns to the picker', async ({ page }) => {
-  await seedOwnedCard(page)
+  const mock = await seedOwnedCard(page)
 
   await page.getByRole('button', { name: 'DEBATE', exact: true }).click()
   await startTrainingDebate(page)
@@ -252,13 +250,11 @@ test('leaving Debate cancels the active turn and returns to the picker', async (
 
   await page.getByRole('button', { name: 'DEBATE', exact: true }).click()
   await expect(page.getByText('CHOOSE YOUR DEBATER', { exact: true })).toBeVisible()
-  await expect
-    .poll(() => page.evaluate(() => localStorage.getItem('bundeshaus-battle-v2')))
-    .toBeNull()
+  expect(mock.getRow()?.debate_record).toEqual(DEFAULT_DEBATE_RECORD)
 })
 
 test('leaving during a revealed turn prevents delayed record persistence', async ({ page }) => {
-  await seedOwnedCard(page, true)
+  const mock = await seedOwnedCard(page, true)
 
   await page.getByRole('button', { name: 'DEBATE', exact: true }).click()
   await startTrainingDebate(page)
@@ -269,9 +265,7 @@ test('leaving during a revealed turn prevents delayed record persistence', async
   await page.getByRole('button', { name: 'EXIT', exact: true }).click()
   await page.waitForTimeout(2_500)
 
-  await expect
-    .poll(() => page.evaluate(() => localStorage.getItem('bundeshaus-battle-v2')))
-    .toBeNull()
+  expect(mock.getRow()?.debate_record).toEqual(DEFAULT_DEBATE_RECORD)
   await page.getByRole('button', { name: 'DEBATE', exact: true }).click()
   await expect(page.getByText('CHOOSE YOUR DEBATER', { exact: true })).toBeVisible()
   await startTrainingDebate(page)

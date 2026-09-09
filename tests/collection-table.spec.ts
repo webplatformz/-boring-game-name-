@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { mockSupabase } from './supabaseMock'
 
 const OWNED = {
   1108: 1, // Guy Parmelin — mythic
@@ -8,6 +9,7 @@ const OWNED = {
 }
 
 async function openCollection(page: Page) {
+  await mockSupabase(page)
   await page.addInitScript(({ owned }) => {
     localStorage.setItem('bundeshaus-disclaimer-v1', 'acknowledged')
     localStorage.setItem('bundeshaus-language-v1', 'en')

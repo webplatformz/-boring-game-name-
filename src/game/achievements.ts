@@ -500,7 +500,9 @@ let listeners: Listener[] = []
 /** Hydrates this module-level store from a freshly fetched/created account row. */
 export function initAchievementsForUser(userId: string, remote: AchievementProgress): void {
   currentUserId = userId
-  progress = applyStreakReset(remote)
+  const reset = applyStreakReset(remote)
+  progress = reset
+  if (reset !== remote) persistRemoteAchievements(userId, reset)
   for (const listener of listeners) listener()
 }
 

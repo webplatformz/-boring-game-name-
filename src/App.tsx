@@ -44,9 +44,21 @@ function screenFromHash(): Screen | null {
 
 export function App() {
   const auth = useAuth()
-  if (auth.status === 'loading') return <AccountGate />
-  if (auth.status === 'error' || !auth.user) return <AccountGate error={auth.error ?? 'unknown'} />
-  return <GameApp userId={auth.user.id} />
+  // The legal consent gate must never depend on backend connectivity — it
+  // renders above/alongside the auth-gated tree, not inside it.
+  const [showDisclaimer, setShowDisclaimer] = useState(() => !hasAcknowledgedDisclaimer())
+  return (
+    <>
+      {auth.status === 'loading' ? (
+        <AccountGate />
+      ) : auth.status === 'error' || !auth.user ? (
+        <AccountGate error={auth.error ?? 'unknown'} />
+      ) : (
+        <GameApp userId={auth.user.id} />
+      )}
+      {showDisclaimer && <ProjectDisclaimer onAcknowledge={() => setShowDisclaimer(false)} />}
+    </>
+  )
 }
 
 function GameApp({ userId }: { userId: string }) {
@@ -62,7 +74,6 @@ function ReadyApp({ game }: { game: Game }) {
     debate.state.record,
     debate.campaignUpsetVictorySeq,
   )
-  const [showDisclaimer, setShowDisclaimer] = useState(() => !hasAcknowledgedDisclaimer())
   const [infoPage, setInfoPage] = useState<InfoPage | null>(infoPageFromHash)
   const [hashSynced, setHashSynced] = useState(false)
   const [updatesUnread, setUpdatesUnread] = useState(hasUnreadUpdates)
@@ -207,7 +218,6 @@ function ReadyApp({ game }: { game: Game }) {
         </div>
         {showFooter && <LegalFooter aboveTabs={showTabs} pushToBottom={naturalFlowScreen} updatesUnread={updatesUnread} />}
       </div>
-      {showDisclaimer && <ProjectDisclaimer onAcknowledge={() => setShowDisclaimer(false)} />}
       <AchievementToast item={achievements.toast} onDismiss={achievements.dismissToast} onSelect={openAchievement} />
     </div>
   )

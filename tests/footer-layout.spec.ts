@@ -1,8 +1,10 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
+import { mockSupabase, type SupabaseMock } from './supabaseMock'
 
 const OWNED_MEMBER_ID = 4053
 
-async function openSeededApp(page: Page) {
+async function openSeededApp(page: Page): Promise<SupabaseMock> {
+  const mock = await mockSupabase(page)
   await page.addInitScript((memberId) => {
     localStorage.setItem('bundeshaus-disclaimer-v1', 'acknowledged')
     localStorage.setItem('bundeshaus-language-v1', 'en')
@@ -13,6 +15,7 @@ async function openSeededApp(page: Page) {
     )
   }, OWNED_MEMBER_ID)
   await page.goto('/')
+  return mock
 }
 
 async function expectBeforeFooter(page: Page, content: Locator) {
@@ -31,7 +34,7 @@ async function expectBeforeFooter(page: Page, content: Locator) {
 
 test('keeps the footer on tab screens and hides app chrome during a duel', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 667 })
-  await openSeededApp(page)
+  const mock = await openSeededApp(page)
 
   await expectBeforeFooter(page, page.locator('.tabbed-screen').first())
 
@@ -52,15 +55,12 @@ test('keeps the footer on tab screens and hides app chrome during a duel', async
     await attack.click()
   }
   await expect(outcome).toBeVisible({ timeout: 5_000 })
-  const debateRecord = await page.evaluate(() => {
-    const raw = localStorage.getItem('bundeshaus-battle-v2')
-    return raw ? JSON.parse(raw) as {
-      wins: number
-      losses: number
-      majorityWins: number
-      turnLimitWins: number
-    } : null
-  })
+  const debateRecord = mock.getRow()?.debate_record as {
+    wins: number
+    losses: number
+    majorityWins: number
+    turnLimitWins: number
+  } | null
   expect(debateRecord).not.toBeNull()
   expect(debateRecord?.wins).toBe(
     (debateRecord?.majorityWins ?? 0) + (debateRecord?.turnLimitWins ?? 0),

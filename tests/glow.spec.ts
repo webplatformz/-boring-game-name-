@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { mockSupabase } from './supabaseMock'
 
 // Thomas Aeschi — legendary, so his card always renders a full-strength glow.
 const LEGENDARY_ID = 4053
@@ -7,6 +8,7 @@ const COMMON_OPPONENT_ID = 4296
 
 /** Seeds a save holding one legendary card, so the collection is deterministic. */
 async function seedLegendary(page: Page) {
+  await mockSupabase(page)
   await page.addInitScript((id: number) => {
     localStorage.setItem('bundeshaus-disclaimer-v1', 'acknowledged')
     localStorage.setItem(
@@ -60,6 +62,7 @@ test('debate glows keep their full scale behind mode and duel content', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 360, height: 568 })
+  await mockSupabase(page)
   await page.addInitScript((id: number) => {
     localStorage.setItem('bundeshaus-disclaimer-v1', 'acknowledged')
     localStorage.setItem('bundeshaus-language-v1', 'en')
@@ -150,6 +153,7 @@ test('campaign choice stays beneath the cards and is reachable on a short phone'
   page,
 }) => {
   await page.setViewportSize({ width: 360, height: 667 })
+  await mockSupabase(page)
   await page.addInitScript(
     ({ playerId, opponentId }) => {
       localStorage.setItem('bundeshaus-disclaimer-v1', 'acknowledged')
@@ -237,6 +241,7 @@ test('the losing card stays opaque while its own glow is dimmed', async ({
   page,
 }) => {
   test.setTimeout(30_000)
+  await mockSupabase(page)
   await page.addInitScript((id: number) => {
     localStorage.setItem('bundeshaus-disclaimer-v1', 'acknowledged')
     localStorage.setItem('bundeshaus-language-v1', 'en')

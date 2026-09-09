@@ -1,9 +1,13 @@
 import { expect, test } from '@playwright/test'
+import { mockSupabase } from './supabaseMock'
 
-test.beforeEach(({ page }) => page.addInitScript(() => {
-  localStorage.setItem('bundeshaus-disclaimer-v1', 'acknowledged')
-  localStorage.setItem('bundeshaus-language-v1', 'en')
-}))
+test.beforeEach(async ({ page }) => {
+  await mockSupabase(page)
+  await page.addInitScript(() => {
+    localStorage.setItem('bundeshaus-disclaimer-v1', 'acknowledged')
+    localStorage.setItem('bundeshaus-language-v1', 'en')
+  })
+})
 
 test('shows new updates in the footer until the player reads them', async ({ page }) => {
   await page.goto('/')

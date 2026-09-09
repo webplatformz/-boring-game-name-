@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test'
+import { mockSupabase } from './supabaseMock'
 
 test('opens the links for the clicked sector without closing the card', async ({ page }) => {
+  await mockSupabase(page)
   await page.addInitScript(() => {
     localStorage.setItem('bundeshaus-disclaimer-v1', 'acknowledged')
     localStorage.setItem(

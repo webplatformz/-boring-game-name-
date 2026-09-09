@@ -1,6 +1,8 @@
 import { expect, test, type Page } from '@playwright/test'
+import { mockSupabase } from './supabaseMock'
 
 async function openApp(page: Page) {
+  await mockSupabase(page)
   await page.addInitScript(() => {
     localStorage.setItem('bundeshaus-disclaimer-v1', 'acknowledged')
   })
@@ -28,6 +30,7 @@ test('uses one compact navigation row on mobile', async ({ page }) => {
 
   const navigation = page.getByRole('navigation', { name: 'Primary' })
   const buttons = navigation.getByRole('button')
+  await expect(buttons.first()).toBeVisible()
   const boxes = await buttons.evaluateAll((elements) => elements.map((element) => element.getBoundingClientRect().toJSON()))
 
   expect((await navigation.boundingBox())?.height).toBeLessThan(55)
@@ -63,6 +66,7 @@ test('places the mobile Home footer after its content', async ({ page }) => {
 
 test('centres the mobile Best card modal in a viewport-wide overlay', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 667 })
+  await mockSupabase(page)
   await page.addInitScript(() => {
     localStorage.setItem('bundeshaus-disclaimer-v1', 'acknowledged')
     localStorage.setItem(

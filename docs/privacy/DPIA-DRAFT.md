@@ -6,6 +6,8 @@ Status: **draft — controller decision and review required before public launch
 Joint controllers: **Lucas Schnüriger and Timo Spring**  
 Privacy reviewer: **not appointed**
 
+**Amendment (2026-09-09):** player save data moved from browser-only local storage to a Supabase-hosted account and database (see §2, §3, §7, and required action 7 below). This amendment itself requires controller re-approval per §9 — it is not yet approved.
+
 This assessment follows the risk-based approach in Articles 22–23 of the Swiss Federal Act on Data Protection (FADP/DSG). Official guidance: [FDPIC DPIA overview](https://www.edoeb.admin.ch/de/datenschutz-folgenabschaetzung).
 
 ## 1. Threshold screening
@@ -25,7 +27,7 @@ Risk-reducing factors include the public and official nature of the inputs, the 
 
 ## 2. Processing description
 
-The build pipeline retrieves dated public records about current parliamentarians and Federal Councillors. It matches membership, tenure, committees, authored affairs, eligible-vote participation, declared interests, campaign-finance disclosures and portraits. It then calculates chamber-relative component strengths, ATK, DEF, OVR, rarity and card order. The static app publishes selected profile facts, contextual disclosures and the separate game outputs. Visitor game state is kept in browser local storage. The host may process ordinary HTTP access and security logs. A Cloudflare Web Analytics beacon measures aggregate, cookie-free page views, approximate unique visits and page performance; it is not used for advertising or a persistent behavioural profile.
+The build pipeline retrieves dated public records about current parliamentarians and Federal Councillors. It matches membership, tenure, committees, authored affairs, eligible-vote participation, declared interests, campaign-finance disclosures and portraits. It then calculates chamber-relative component strengths, ATK, DEF, OVR, rarity and card order. The static app publishes selected profile facts, contextual disclosures and the separate game outputs. Visitor game state (packs, collection, achievement progress, Debate record, redeemed vouchers and collection preferences) is stored server-side in a Supabase-hosted Postgres database, tied to an account created automatically and anonymously on first visit — no email, password or other identifying information is collected at that point. A player may optionally link a Google account later so their save carries across devices/browsers; doing so adds that Google account's name, email address and profile picture to their account record. The host may process ordinary HTTP access and security logs. A Cloudflare Web Analytics beacon measures aggregate, cookie-free page views, approximate unique visits and page performance; it is not used for advertising or a persistent behavioural profile.
 
 No score is used to decide employment, credit, eligibility, access to a service, voting advice or another matter with legal or similarly significant effects.
 
@@ -33,7 +35,7 @@ No score is used to decide employment, credit, eligibility, access to a service,
 
 Affected people include current/former public office-holders in source history, people named in interest or campaign-finance disclosures, and site visitors whose technical requests reach the host.
 
-Data categories and sources are documented on the public Data Methodology and provenance pages. Recipients are the unrestricted public, GitHub Pages for static hosting, Cloudflare for aggregate web analytics and Google for correspondence sent to the published Gmail privacy address. GitHub and Cloudflare may process data through infrastructure in multiple countries. The controllers must keep the applicable provider terms, retention and transfer safeguards under review.
+Data categories and sources are documented on the public Data Methodology and provenance pages. Recipients are the unrestricted public, GitHub Pages for static hosting, Cloudflare for aggregate web analytics, Supabase for player account authentication and save-state storage, and Google for correspondence sent to the published Gmail privacy address (and, for players who choose to link a Google account, as that account's sign-in identity provider). GitHub, Cloudflare and Supabase may process data through infrastructure in multiple countries. The controllers must keep the applicable provider terms, retention and transfer safeguards under review.
 
 ## 4. Necessity and proportionality
 
@@ -77,7 +79,7 @@ The controller must confirm the justification after considering Article 30–31 
 - explicit profiling and sensitive-political-data disclosure;
 - public correction/removal steps and internal operational workflow;
 - field-level data-minimisation review and removal of unused runtime fields;
-- browser-only player state; no account, advertising or persistent analytics profile; Cloudflare analytics limited to aggregate, cookie-free audience and performance measurement;
+- player save state lives in a Supabase-hosted account created automatically and anonymously by default; no email, password or other identifying information is collected unless a player chooses to link a Google account for cross-device saves; no advertising or persistent analytics profile; Cloudflare analytics limited to aggregate, cookie-free audience and performance measurement;
 - self-hosted fonts to eliminate an avoidable third-party request;
 - build validation for source provenance and derived-field boundaries.
 
@@ -89,6 +91,7 @@ The controller must confirm the justification after considering Article 30–31 
 4. Decide the open age and named-donor minimisation questions.
 5. Confirm the Swiss-law justification and whether any foreign law applies.
 6. Reassess the risk matrix after these measures. If high residual risk remains, consult the FDPIC before processing unless the statutory alternative involving an independent data-protection adviser is validly used.
+7. Repeat the data-minimisation review and obtain fresh controller approval for the September 2026 introduction of Supabase-backed accounts (previously browser-only player state), including confirming Supabase's provider terms, hosting locations, subprocessors and retention.
 
 ## 9. Approval record
 

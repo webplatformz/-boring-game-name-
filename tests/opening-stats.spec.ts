@@ -1,21 +1,19 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
+import { DEFAULT_SAVE_STATE, mockSupabase, type SupabaseMock } from './supabaseMock'
 
-const SAVE_KEY = 'bundeshaus-pack-v1'
-
-async function openApp(page: Page, save: Record<string, unknown>) {
+async function openApp(page: Page, save: Record<string, unknown>): Promise<SupabaseMock> {
+  const mock = await mockSupabase(page, {
+    save_state: { ...DEFAULT_SAVE_STATE, ...save },
+    // This suite asserts exact pack counts unrelated to achievements — pre-unlock
+    // "first pull" so its bonus pack doesn't shift the numbers under test.
+    achievements: { unlocked: { 'first-pull': Date.now() } },
+  })
   await page.addInitScript(() => {
     localStorage.setItem('bundeshaus-disclaimer-v1', 'acknowledged')
     localStorage.setItem('bundeshaus-language-v1', 'en')
-    // This suite asserts exact pack counts unrelated to achievements — pre-unlock
-    // "first pull" so its bonus pack doesn't shift the numbers under test.
-    localStorage.setItem('bundeshaus-achievements-v1', JSON.stringify({ unlocked: { 'first-pull': Date.now() } }))
   })
   await page.goto('/')
-  await page.evaluate(
-    ({ key, value }) => localStorage.setItem(key, JSON.stringify(value)),
-    { key: SAVE_KEY, value: save },
-  )
-  await page.reload()
+  return mock
 }
 
 function statValue(stats: Locator, label: string, value: string) {
@@ -36,7 +34,7 @@ test('loads legacy saves with zero opening stats on Home and Collection', async 
 })
 
 test('Skip all counts every card and one pack, persists, and renders below the trade ad', async ({ page }) => {
-  await openApp(page, {
+  const mock = await openApp(page, {
     packs: 10,
     owned: {},
     cardsRevealed: 7,
@@ -75,8 +73,7 @@ test('Skip all counts every card and one pack, persists, and renders below the t
   expect(tileStyles[1]).toEqual(tileStyles[0])
   expect(tileStyles[2]).toEqual(tileStyles[0])
 
-  const stored = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)!), SAVE_KEY)
-  expect(stored).toMatchObject({ cardsRevealed: 12, packsOpened: 3, packs: 9 })
+  expect(mock.getRow()?.save_state).toMatchObject({ cardsRevealed: 12, packsOpened: 3, packs: 9 })
 
   await page.reload()
   const reloadedStats = page.getByRole('group', { name: 'PACK OPENING STATS' })
