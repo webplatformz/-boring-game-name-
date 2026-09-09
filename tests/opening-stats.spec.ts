@@ -12,6 +12,15 @@ async function openApp(page: Page, save: Record<string, unknown>): Promise<Supab
     localStorage.setItem('bundeshaus-disclaimer-v1', 'acknowledged')
     localStorage.setItem('bundeshaus-language-v1', 'en')
   })
+  // This suite asserts the legacy Home opening-stats tile, which the
+  // 27 Sept 2026 vote-video engagement section temporarily replaces (see
+  // game/voteVideos.ts). Freeze the clock past that window's expiry so Home
+  // shows its normal, permanent state — only Date.now() is faked, so real
+  // timers (pack-opening animations, refill countdowns) are unaffected.
+  await page.addInitScript(() => {
+    const fixed = new Date('2026-10-01T00:00:00Z').getTime()
+    Date.now = () => fixed
+  })
   await page.goto('/')
   return mock
 }

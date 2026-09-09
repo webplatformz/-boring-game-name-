@@ -663,3 +663,30 @@ export function persistRedeemedVouchers(redeemed: Set<string>): void {
     /* ignore quota / private-mode failures */
   }
 }
+
+// ── claimed vote-video rewards ──────────────────────────────────────────────
+// Kept apart from the save, same reasoning as redeemed vouchers: a corrupt or
+// absent value should never cost the player their packs/cards. Same "no
+// backend" tradeoff too — this only stops a video's reward being claimed
+// twice *on this account*, not globally.
+
+const WATCHED_VIDEOS_KEY = 'bundeshaus-watched-videos-v1'
+
+export function loadWatchedVideos(): Set<string> {
+  try {
+    const raw = localStorage.getItem(WATCHED_VIDEOS_KEY)
+    if (!raw) return new Set()
+    const parsed = JSON.parse(raw) as unknown
+    return new Set(Array.isArray(parsed) ? parsed.filter((v): v is string => typeof v === 'string') : [])
+  } catch {
+    return new Set()
+  }
+}
+
+export function persistWatchedVideos(watched: Set<string>): void {
+  try {
+    localStorage.setItem(WATCHED_VIDEOS_KEY, JSON.stringify([...watched]))
+  } catch {
+    /* ignore quota / private-mode failures */
+  }
+}

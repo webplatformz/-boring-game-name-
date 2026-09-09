@@ -13,7 +13,9 @@ import { CardModal } from '../components/CardModal'
 import { CloudSyncIcon } from '../components/CloudSyncIcon'
 import { OpeningStats } from '../components/OpeningStats'
 import { TrophyIcon } from '../components/TrophyIcon'
+import { VoteEngagement } from '../components/VoteEngagement'
 import { VoucherModal } from '../components/VoucherModal'
+import { isVoteFeatureActive } from '../game/voteVideos'
 import { PACK_SIZE } from '../game/pack'
 import { LANGUAGES, useI18n } from '../i18n'
 
@@ -37,6 +39,7 @@ export function Home({ game, unlockedAchievements, totalAchievements }: { game: 
     null,
   )
   const progress = Math.round((ownedCount / total) * 100)
+  const showVoteEngagement = isVoteFeatureActive()
   const canRip = packs > 0
   const remainingSec = refillAt ? Math.max(0, Math.ceil((refillAt - Date.now()) / 1000)) : 0
   const countdown = `${Math.floor(remainingSec / 60)}:${String(remainingSec % 60).padStart(2, '0')}`
@@ -244,17 +247,19 @@ export function Home({ game, unlockedAchievements, totalAchievements }: { game: 
       </button>
 
       <div style={{ display: 'flex', gap: 10 }}>
-        <OpeningStats
-          cardsRevealed={game.state.cardsRevealed}
-          packsOpened={game.state.packsOpened}
-          compact
-          style={{ width: 'calc((100% - 10px) / 2)' }}
-        />
+        {!showVoteEngagement && (
+          <OpeningStats
+            cardsRevealed={game.state.cardsRevealed}
+            packsOpened={game.state.packsOpened}
+            compact
+            style={{ width: 'calc((100% - 10px) / 2)' }}
+          />
+        )}
         <a
           href="#achievements"
           aria-label={t('achievementsLinkAria')}
           style={{
-            width: 'calc((100% - 10px) / 2)',
+            width: showVoteEngagement ? '100%' : 'calc((100% - 10px) / 2)',
             padding: '9px 12px 10px',
             borderRadius: 13,
             background: '#0B121D',
@@ -278,6 +283,8 @@ export function Home({ game, unlockedAchievements, totalAchievements }: { game: 
           </div>
         </a>
       </div>
+
+      {showVoteEngagement && <VoteEngagement game={game} />}
 
       <CardModal member={openCardMember} onClose={() => setOpenCardMember(null)} />
       <VoucherModal open={voucherOpen} onClose={() => setVoucherOpen(false)} game={game} />

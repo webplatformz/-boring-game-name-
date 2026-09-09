@@ -420,6 +420,18 @@ const en = {
   voucherErrorInvalid: 'THAT CODE ISN’T VALID.',
   voucherErrorUsed: 'THIS VOUCHER HAS ALREADY BEEN USED.',
   voucherErrorNoTimer: 'NO REFILL TIMER IS RUNNING RIGHT NOW.',
+  voteEngagementEyebrow: 'UPCOMING FEDERAL VOTE · 27 SEPT 2026',
+  voteEngagementSubtitle: 'Watch each official explainer video in full to earn {count} packs.',
+  voteVideoNeutralityTitle: 'Neutrality Initiative',
+  voteVideoNeutralitySummary: 'Would write a stricter, permanently armed neutrality into the constitution and further limit alliances and sanctions. The Federal Council and Parliament recommend rejecting it.',
+  voteVideoFoodTitle: 'Food Sovereignty Initiative',
+  voteVideoFoodSummary: 'Would require at least 70% of food consumed in Switzerland to be produced domestically within ten years. The Federal Council and Parliament recommend rejecting it.',
+  voteVideoOfficialSource: 'OFFICIAL SOURCE: ADMIN.CH ↗',
+  voteVideoPlayAria: 'Play the explainer video for {title}',
+  voteVideoRewardPending: 'WATCH TO EARN {count} PACKS',
+  voteVideoRewardClaimed: 'PACKS CLAIMED',
+  voteVideoRewardGranted: '+{count} PACKS!',
+  voteVideoDisclaimer: 'Official Federal Council explainer videos, shown here to encourage informed voting. This app does not endorse either recommendation.',
 } as const
 
 export type TranslationKey = keyof typeof en
@@ -471,6 +483,11 @@ const de: Partial<Record<TranslationKey, string>> = {
   achDailyLogin7Title: '7-Tage-Pack-Serie', achDailyLogin7Desc: 'Öffne täglich Packs und erhalte alle 7 aufeinanderfolgenden Tage eine Belohnung.', achDailyLogin30Title: '30-Tage-Pack-Serie', achDailyLogin30Desc: 'Öffne 30 Tage in Folge ein Pack.', achDailyLogin100Title: '100-Tage-Pack-Serie', achDailyLogin100Desc: 'Öffne 100 Tage in Folge ein Pack.',
   achLawStudentTitle: 'Jurastudent', achLawStudentDesc: 'Öffne jede rechtliche Hinweisseite.', achKilljoyTitle: 'Spielverderber', achKilljoyDesc: 'Klicke auf die Kontakt-E-Mail.', achMultilingualTitle: 'Mehrsprachig', achMultilingualDesc: 'Wähle jede Anzeigesprache mindestens einmal aus.', achSleeplessTitle: 'Schlaflos', achSleeplessDesc: 'Öffne ein Pack um 3 Uhr nachts.', achCopyRoomAccidentTitle: 'Kopierunfall', achCopyRoomAccidentDesc: 'Besitze 26 Exemplare derselben Karte.', achMythicHunterTitle: 'Mythenjäger', achMythicHunterDesc: 'Ziehe eine mythische Karte direkt aus einem regulären Pack.', achPerfectlyMixedTitle: 'Perfekt gemischt', achPerfectlyMixedDesc: 'Öffne ein reguläres Pack mit fünf verschiedenen Seltenheiten.',
   redeemVoucherLink: 'GUTSCHEIN?', redeemVoucherAria: 'Gutscheincode einlösen', voucherModalTitle: 'GUTSCHEIN EINLÖSEN', voucherModalSubtitle: 'Gib einen Gutscheincode ein, um die Belohnung freizuschalten.', voucherCodePlaceholder: 'CODE EINGEBEN', voucherRedeemBtn: 'EINLÖSEN', voucherCloseAria: 'Schliessen', voucherSuccessRefill: 'PACKS AUF {count} AUFGEFÜLLT!', voucherSuccessTimer: 'WARTEZEIT ÜBERSPRUNGEN — DEINE PACKS SIND AUFGEFÜLLT!', voucherErrorInvalid: 'DIESER CODE IST UNGÜLTIG.', voucherErrorUsed: 'DIESER GUTSCHEIN WURDE BEREITS EINGELÖST.', voucherErrorNoTimer: 'GERADE LÄUFT KEINE WARTEZEIT.',
+  voteEngagementEyebrow: 'BEVORSTEHENDE EIDG. ABSTIMMUNG · 27. SEPT. 2026', voteEngagementSubtitle: 'Schau jedes offizielle Erklärvideo vollständig an und erhalte {count} Packs.',
+  voteVideoNeutralityTitle: 'Neutralitätsinitiative', voteVideoNeutralitySummary: 'Will eine strengere, dauerhaft bewaffnete Neutralität in der Verfassung verankern und Bündnisse sowie Sanktionen weiter einschränken. Bundesrat und Parlament empfehlen ein Nein.',
+  voteVideoFoodTitle: 'Ernährungsinitiative', voteVideoFoodSummary: 'Will, dass die Schweiz innert zehn Jahren mindestens 70 Prozent der konsumierten Lebensmittel selbst produziert. Bundesrat und Parlament empfehlen ein Nein.',
+  voteVideoOfficialSource: 'OFFIZIELLE QUELLE: ADMIN.CH ↗', voteVideoPlayAria: 'Erklärvideo zu {title} abspielen', voteVideoRewardPending: 'ANSEHEN FÜR {count} PACKS', voteVideoRewardClaimed: 'PACKS ERHALTEN', voteVideoRewardGranted: '+{count} PACKS!',
+  voteVideoDisclaimer: 'Offizielle Erklärvideos des Bundesrates, gezeigt, um informiertes Abstimmen zu fördern. Diese App unterstützt keine der beiden Empfehlungen.',
 }
 
 const fr: Partial<Record<TranslationKey, string>> = {
@@ -506,6 +523,11 @@ const fr: Partial<Record<TranslationKey, string>> = {
   achDailyLogin7Title: 'Série de packs de 7 jours', achDailyLogin7Desc: 'Ouvre des packs chaque jour et gagne une récompense tous les 7 jours consécutifs.', achDailyLogin30Title: 'Série de packs de 30 jours', achDailyLogin30Desc: 'Ouvre un pack 30 jours de suite.', achDailyLogin100Title: 'Série de packs de 100 jours', achDailyLogin100Desc: 'Ouvre un pack 100 jours de suite.',
   achLawStudentTitle: 'Étudiant en droit', achLawStudentDesc: 'Ouvre chaque page légale et d’avertissement.', achKilljoyTitle: 'Rabat-joie', achKilljoyDesc: 'Clique sur l’e-mail de contact.', achMultilingualTitle: 'Multilingue', achMultilingualDesc: 'Sélectionne chaque langue d’affichage au moins une fois.', achSleeplessTitle: 'Insomniaque', achSleeplessDesc: 'Ouvre un pack à 3h du matin.', achCopyRoomAccidentTitle: 'Accident de photocopieuse', achCopyRoomAccidentDesc: 'Possède 26 exemplaires de la même carte.', achMythicHunterTitle: 'Chasseur de mythique', achMythicHunterDesc: 'Tire une carte mythique directement d’un pack ordinaire.', achPerfectlyMixedTitle: 'Mélange parfait', achPerfectlyMixedDesc: 'Ouvre un pack ordinaire contenant cinq raretés différentes.',
   redeemVoucherLink: 'UN BON ?', redeemVoucherAria: 'Utiliser un code promo', voucherModalTitle: 'UTILISER UN BON', voucherModalSubtitle: 'Entre un code pour débloquer sa récompense.', voucherCodePlaceholder: 'ENTRER LE CODE', voucherRedeemBtn: 'UTILISER', voucherCloseAria: 'Fermer', voucherSuccessRefill: 'PACKS REMPLIS À {count} !', voucherSuccessTimer: 'ATTENTE IGNORÉE — TES PACKS SONT RECHARGÉS !', voucherErrorInvalid: 'CE CODE N’EST PAS VALIDE.', voucherErrorUsed: 'CE BON A DÉJÀ ÉTÉ UTILISÉ.', voucherErrorNoTimer: 'AUCUNE ATTENTE EN COURS ACTUELLEMENT.',
+  voteEngagementEyebrow: 'PROCHAINE VOTATION FÉDÉRALE · 27 SEPT. 2026', voteEngagementSubtitle: 'Regarde chaque vidéo explicative officielle en entier pour gagner {count} packs.',
+  voteVideoNeutralityTitle: 'Initiative sur la neutralité', voteVideoNeutralitySummary: 'Inscrirait dans la Constitution une neutralité plus stricte, en tout temps armée, et limiterait davantage les alliances et les sanctions. Le Conseil fédéral et le Parlement recommandent de la rejeter.',
+  voteVideoFoodTitle: 'Initiative pour la souveraineté alimentaire', voteVideoFoodSummary: 'Exigerait qu’au moins 70% des denrées consommées en Suisse soient produites dans le pays d’ici dix ans. Le Conseil fédéral et le Parlement recommandent de la rejeter.',
+  voteVideoOfficialSource: 'SOURCE OFFICIELLE : ADMIN.CH ↗', voteVideoPlayAria: 'Lire la vidéo explicative sur {title}', voteVideoRewardPending: 'REGARDE POUR GAGNER {count} PACKS', voteVideoRewardClaimed: 'PACKS OBTENUS', voteVideoRewardGranted: '+{count} PACKS !',
+  voteVideoDisclaimer: 'Vidéos explicatives officielles du Conseil fédéral, présentées ici pour encourager un vote informé. Cette application ne soutient aucune des deux recommandations.',
 }
 
 const it: Partial<Record<TranslationKey, string>> = {
@@ -541,6 +563,11 @@ const it: Partial<Record<TranslationKey, string>> = {
   achDailyLogin7Title: 'Serie pack di 7 giorni', achDailyLogin7Desc: 'Apri pack ogni giorno e ottieni un premio ogni 7 giorni consecutivi.', achDailyLogin30Title: 'Serie pack di 30 giorni', achDailyLogin30Desc: 'Apri un pack per 30 giorni di fila.', achDailyLogin100Title: 'Serie pack di 100 giorni', achDailyLogin100Desc: 'Apri un pack per 100 giorni di fila.',
   achLawStudentTitle: 'Studente di legge', achLawStudentDesc: 'Apri ogni pagina legale e di avvertenza.', achKilljoyTitle: 'Guastafeste', achKilljoyDesc: 'Clicca sull’e-mail di contatto.', achMultilingualTitle: 'Poliglotta', achMultilingualDesc: 'Seleziona ogni lingua di visualizzazione almeno una volta.', achSleeplessTitle: 'Insonne', achSleeplessDesc: 'Apri un pack alle 3 di notte.', achCopyRoomAccidentTitle: 'Incidente in fotocopisteria', achCopyRoomAccidentDesc: 'Possiedi 26 copie della stessa carta.', achMythicHunterTitle: 'Cacciatore di mitiche', achMythicHunterDesc: 'Estrai una carta mitica direttamente da un pack normale.', achPerfectlyMixedTitle: 'Mix perfetto', achPerfectlyMixedDesc: 'Apri un pack normale con cinque rarità diverse.',
   redeemVoucherLink: 'HAI UN VOUCHER?', redeemVoucherAria: 'Riscatta un codice voucher', voucherModalTitle: 'RISCATTA VOUCHER', voucherModalSubtitle: 'Inserisci un codice voucher per sbloccare il premio.', voucherCodePlaceholder: 'INSERISCI IL CODICE', voucherRedeemBtn: 'RISCATTA', voucherCloseAria: 'Chiudi', voucherSuccessRefill: 'PACK RIPORTATI A {count}!', voucherSuccessTimer: 'ATTESA SALTATA — I TUOI PACK SONO STATI RICARICATI!', voucherErrorInvalid: 'QUESTO CODICE NON È VALIDO.', voucherErrorUsed: 'QUESTO VOUCHER È GIÀ STATO USATO.', voucherErrorNoTimer: 'AL MOMENTO NON C’È ALCUNA ATTESA IN CORSO.',
+  voteEngagementEyebrow: 'PROSSIMA VOTAZIONE FEDERALE · 27 SETT. 2026', voteEngagementSubtitle: 'Guarda per intero ogni video esplicativo ufficiale e ottieni {count} pack.',
+  voteVideoNeutralityTitle: 'Iniziativa sulla neutralità', voteVideoNeutralitySummary: 'Vuole sancire nella Costituzione una neutralità più rigida e sempre armata, limitando ulteriormente alleanze e sanzioni. Consiglio federale e Parlamento raccomandano di respingerla.',
+  voteVideoFoodTitle: 'Iniziativa per la sicurezza alimentare', voteVideoFoodSummary: 'Vuole che entro dieci anni almeno il 70% degli alimenti consumati in Svizzera sia prodotto internamente. Consiglio federale e Parlamento raccomandano di respingerla.',
+  voteVideoOfficialSource: 'FONTE UFFICIALE: ADMIN.CH ↗', voteVideoPlayAria: 'Riproduci il video esplicativo su {title}', voteVideoRewardPending: 'GUARDA PER OTTENERE {count} PACK', voteVideoRewardClaimed: 'PACK OTTENUTI', voteVideoRewardGranted: '+{count} PACK!',
+  voteVideoDisclaimer: 'Video esplicativi ufficiali del Consiglio federale, mostrati per incoraggiare un voto informato. Questa app non sostiene nessuna delle due raccomandazioni.',
 }
 
 const rm: Partial<Record<TranslationKey, string>> = {

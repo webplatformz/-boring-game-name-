@@ -25,6 +25,7 @@ import { reconcilePackRefill } from './packRefill'
 import { verifyVoucherCode } from './vouchers'
 import { fetchOrCreateSave, persistRemoteSave, persistRemoteRedeemedVouchers } from './remoteSave'
 import { initAchievementsForUser } from './achievements'
+import { initVoteVideoRewardsForUser } from './voteVideoRewards'
 
 const AUTOMATIC_REFILL_RULES = {
   maxPacks: MAX_AUTOMATIC_PACKS,
@@ -206,6 +207,7 @@ export function useGame(userId: string): Game {
         if (cancelled) return
         redeemedVouchersRef.current = bundle.redeemedVouchers
         initAchievementsForUser(userId, bundle.achievements)
+        initVoteVideoRewardsForUser(userId, bundle.watchedVideos)
         const next = createInitialState(bundle.saveState)
         stateRef.current = next
         setState(next)

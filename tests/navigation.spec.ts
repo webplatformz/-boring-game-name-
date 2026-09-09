@@ -53,6 +53,15 @@ test('uses one compact navigation row on mobile', async ({ page }) => {
 
 test('places the mobile Home footer after its content', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 667 })
+  // This test asserts the legacy Home opening-stats tile, which the 27 Sept
+  // 2026 vote-video engagement section temporarily replaces (see
+  // game/voteVideos.ts). Freeze the clock past that window's expiry so Home
+  // shows its normal, permanent layout — only Date.now() is faked, so real
+  // timers are unaffected.
+  await page.addInitScript(() => {
+    const fixed = new Date('2026-10-01T00:00:00Z').getTime()
+    Date.now = () => fixed
+  })
   await openApp(page)
   await page.waitForTimeout(350)
 

@@ -27,6 +27,7 @@ export interface SavesRow {
   debate_record: Record<string, unknown>
   redeemed_vouchers: string[]
   preferences: Record<string, unknown>
+  watched_videos: string[]
 }
 
 export interface SupabaseMock {
@@ -88,6 +89,7 @@ function buildRow(partial?: Partial<SavesRow>): SavesRow {
     debate_record: { ...DEFAULT_DEBATE_RECORD, ...(partial?.debate_record ?? {}) },
     redeemed_vouchers: partial?.redeemed_vouchers ?? [],
     preferences: { ...DEFAULT_PREFS, ...(partial?.preferences ?? {}) },
+    watched_videos: partial?.watched_videos ?? [],
   }
 }
 

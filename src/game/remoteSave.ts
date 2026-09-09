@@ -12,6 +12,7 @@ import {
   loadPrefs,
   loadRedeemedVouchers,
   loadSave,
+  loadWatchedVideos,
   type AchievementProgress,
   type CollectionPrefs,
   type DebateRecord,
@@ -24,6 +25,7 @@ export interface RemoteSaveBundle {
   debateRecord: DebateRecord
   redeemedVouchers: Set<string>
   prefs: CollectionPrefs
+  watchedVideos: Set<string>
 }
 
 interface SavesRow {
@@ -32,6 +34,7 @@ interface SavesRow {
   debate_record: unknown
   redeemed_vouchers: unknown
   preferences: unknown
+  watched_videos: unknown
 }
 
 function bundleFromRow(row: SavesRow): RemoteSaveBundle {
@@ -43,6 +46,9 @@ function bundleFromRow(row: SavesRow): RemoteSaveBundle {
       Array.isArray(row.redeemed_vouchers) ? (row.redeemed_vouchers as string[]) : [],
     ),
     prefs: row.preferences as CollectionPrefs,
+    watchedVideos: new Set(
+      Array.isArray(row.watched_videos) ? (row.watched_videos as string[]) : [],
+    ),
   }
 }
 
@@ -53,6 +59,7 @@ function bundleFromLocal(): RemoteSaveBundle {
     debateRecord: loadDebateRecord(),
     redeemedVouchers: loadRedeemedVouchers(),
     prefs: loadPrefs(),
+    watchedVideos: loadWatchedVideos(),
   }
 }
 
@@ -81,7 +88,7 @@ export function getCachedBundle(): RemoteSaveBundle | null {
 export async function fetchOrCreateSave(userId: string): Promise<RemoteSaveBundle> {
   const { data, error } = await supabase
     .from('saves')
-    .select('save_state, achievements, debate_record, redeemed_vouchers, preferences')
+    .select('save_state, achievements, debate_record, redeemed_vouchers, preferences, watched_videos')
     .eq('user_id', userId)
     .maybeSingle()
 
@@ -101,6 +108,7 @@ export async function fetchOrCreateSave(userId: string): Promise<RemoteSaveBundl
     debate_record: bundle.debateRecord,
     redeemed_vouchers: [...bundle.redeemedVouchers],
     preferences: bundle.prefs,
+    watched_videos: [...bundle.watchedVideos],
   })
   if (insertError) throw insertError
 
@@ -152,6 +160,17 @@ export function persistRemoteRedeemedVouchers(userId: string, redeemed: Set<stri
     .eq('user_id', userId)
     .then(({ error }) => {
       if (error) console.error('Failed to persist redeemed vouchers to Supabase:', error.message)
+    })
+}
+
+/** Fire-and-forget update of the claimed-vote-video-rewards portion of a player's row. */
+export function persistRemoteWatchedVideos(userId: string, watched: Set<string>): void {
+  supabase
+    .from('saves')
+    .update({ watched_videos: [...watched], updated_at: new Date().toISOString() })
+    .eq('user_id', userId)
+    .then(({ error }) => {
+      if (error) console.error('Failed to persist watched videos to Supabase:', error.message)
     })
 }
 
