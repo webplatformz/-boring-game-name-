@@ -7,8 +7,11 @@ import { TIERS, RARITY_ORDER, partyColors } from '../theme'
 import type { SortKey } from '../game/storage'
 import { DEFAULT_PREFS } from '../game/storage'
 import { getCachedBundle, getCachedUserId, persistRemotePrefs } from '../game/remoteSave'
+import { useAuth } from '../auth/AuthProvider'
+import { AccountLinkModal } from '../components/AccountLinkModal'
 import { Flag } from '../components/Flag'
 import { CardModal } from '../components/CardModal'
+import { CloudSyncIcon } from '../components/CloudSyncIcon'
 import { compactMoney } from '../components/DisclosureStat'
 import { OpeningStats } from '../components/OpeningStats'
 import { useI18n } from '../i18n'
@@ -85,6 +88,8 @@ function SortHeader({ label, column, activeColumn, direction, align = 'left', co
 
 export function Collection({ game }: { game: Game }) {
   const { t, rarity, party, cantonName } = useI18n()
+  const { isAnonymous } = useAuth()
+  const [accountModalOpen, setAccountModalOpen] = useState(false)
   // Read once per mount so the chips come back exactly as they were left,
   // including after switching tabs (which unmounts this screen).
   const [savedPrefs] = useState(() => getCachedBundle()?.prefs ?? DEFAULT_PREFS)
@@ -251,22 +256,42 @@ export function Collection({ game }: { game: Game }) {
             {t('collectionCount', { owned: ownedList.length, total: MEMBERS.length })}
           </div>
         </div>
-        <button
-          onClick={game.goTrade}
-          style={{
-            padding: '8px 14px',
-            borderRadius: 10,
-            background: 'rgba(255,197,61,.12)',
-            border: '1px solid rgba(255,197,61,.35)',
-            color: '#FFD87A',
-            fontFamily: MONO,
-            fontSize: 9.5,
-            letterSpacing: '.12em',
-            cursor: 'pointer',
-          }}
-        >
-          {t('tradeIn')}
-        </button>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <button
+            type="button"
+            onClick={() => setAccountModalOpen(true)}
+            aria-label={isAnonymous ? t('accountLinkAria') : t('accountLinkedAria')}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              width: 34,
+              height: 34,
+              flex: 'none',
+              borderRadius: 10,
+              background: 'rgba(12,20,32,.92)',
+              border: isAnonymous ? '1px solid rgba(234,242,255,.14)' : '1px solid rgba(47,211,196,.45)',
+            }}
+          >
+            <CloudSyncIcon size={14} color={isAnonymous ? '#5C7391' : '#2FD3C4'} />
+          </button>
+          <button
+            onClick={game.goTrade}
+            style={{
+              padding: '8px 14px',
+              borderRadius: 10,
+              background: 'rgba(255,197,61,.12)',
+              border: '1px solid rgba(255,197,61,.35)',
+              color: '#FFD87A',
+              fontFamily: MONO,
+              fontSize: 9.5,
+              letterSpacing: '.12em',
+              cursor: 'pointer',
+            }}
+          >
+            {t('tradeIn')}
+          </button>
+        </div>
       </div>
 
       <OpeningStats
@@ -673,6 +698,7 @@ export function Collection({ game }: { game: Game }) {
       )}
 
       <CardModal member={openCardMember} onClose={() => setOpenCardMember(null)} />
+      <AccountLinkModal open={accountModalOpen} onClose={() => setAccountModalOpen(false)} />
     </div>
   )
 }

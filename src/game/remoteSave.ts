@@ -155,6 +155,18 @@ export function persistRemoteRedeemedVouchers(userId: string, redeemed: Set<stri
     })
 }
 
+/** Fire-and-forget: marks a player's profile as no longer anonymous once
+ * they've linked a permanent identity (e.g. Google). Idempotent. */
+export function markProfileNonAnonymous(userId: string): void {
+  supabase
+    .from('profiles')
+    .update({ is_anonymous: false })
+    .eq('id', userId)
+    .then(({ error }) => {
+      if (error) console.error('Failed to mark profile non-anonymous:', error.message)
+    })
+}
+
 /** Fire-and-forget update of the collection-prefs portion of a player's row. */
 export function persistRemotePrefs(userId: string, prefs: CollectionPrefs): void {
   supabase

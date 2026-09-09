@@ -91,7 +91,7 @@ function buildRow(partial?: Partial<SavesRow>): SavesRow {
   }
 }
 
-function fakeSession() {
+function fakeSession(isAnonymous = true) {
   const nowIso = new Date().toISOString()
   return {
     access_token: 'test-access-token',
@@ -103,29 +103,51 @@ function fakeSession() {
       id: TEST_USER_ID,
       aud: 'authenticated',
       role: 'authenticated',
-      email: '',
+      email: isAnonymous ? '' : 'player@example.com',
       phone: '',
       app_metadata: {},
       user_metadata: {},
-      identities: [],
+      identities: isAnonymous ? [] : [{ provider: 'google', id: 'mock-google-id' }],
       created_at: nowIso,
       updated_at: nowIso,
-      is_anonymous: true,
+      is_anonymous: isAnonymous,
     },
   }
 }
 
 export async function mockSupabase(page: Page, initialRow?: Partial<SavesRow>): Promise<SupabaseMock> {
   let row: SavesRow | null = initialRow ? buildRow(initialRow) : null
+  // Flips once the test drives the linkIdentity() redirect through
+  // /auth/v1/authorize, so the subsequent PKCE code exchange (and any later
+  // /auth/v1/user lookup) reports a linked, non-anonymous session — mirrors
+  // linkIdentity() keeping the same user id while dropping is_anonymous.
+  let linked = false
 
   await page.route(`${SUPABASE_URL}/auth/v1/**`, async (route) => {
     const url = route.request().url()
-    if (url.includes('/auth/v1/user')) {
-      await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(fakeSession().user) })
+    if (url.includes('/auth/v1/user/identities/authorize')) {
+      // linkIdentity() makes an authenticated GET here (not a raw browser
+      // navigation) and expects back { url } to then window.location.assign
+      // to. Point it straight back at the app's own redirect_to with a fake
+      // PKCE code, skipping the real Google consent screen entirely.
+      linked = true
+      const target = new URL(url)
+      const redirectTo = target.searchParams.get('redirect_to') ?? '/'
+      const separator = redirectTo.includes('?') ? '&' : '?'
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ url: `${redirectTo}${separator}code=mock-link-code`, provider: 'google' }),
+      })
       return
     }
-    // signup (anonymous sign-in) and token (refresh) both resolve to a fresh session.
-    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(fakeSession()) })
+    if (url.includes('/auth/v1/user')) {
+      await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(fakeSession(!linked).user) })
+      return
+    }
+    // signup (anonymous sign-in), token (refresh, and the PKCE code exchange
+    // after a simulated link) all resolve to a fresh session.
+    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(fakeSession(!linked)) })
   })
 
   await page.route(`${SUPABASE_URL}/rest/v1/profiles**`, async (route) => {

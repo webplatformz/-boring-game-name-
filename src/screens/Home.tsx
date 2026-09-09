@@ -5,9 +5,12 @@ import type { Member } from '../data/members'
 import { LEGISLATURE, TIERS } from '../theme'
 import type { Game } from '../game/useGame'
 import { recordLanguageUsed } from '../game/achievements'
+import { useAuth } from '../auth/AuthProvider'
 import { PackFace } from '../components/PackArt'
 import { SwissCross } from '../components/CardBack'
+import { AccountLinkModal } from '../components/AccountLinkModal'
 import { CardModal } from '../components/CardModal'
+import { CloudSyncIcon } from '../components/CloudSyncIcon'
 import { OpeningStats } from '../components/OpeningStats'
 import { TrophyIcon } from '../components/TrophyIcon'
 import { VoucherModal } from '../components/VoucherModal'
@@ -19,8 +22,10 @@ const MONO = "'IBM Plex Mono',monospace"
 
 export function Home({ game, unlockedAchievements, totalAchievements }: { game: Game; unlockedAchievements: number; totalAchievements: number }) {
   const { language, setLanguage, t, rarity } = useI18n()
+  const { isAnonymous } = useAuth()
   const [openCardMember, setOpenCardMember] = useState<Member | null>(null)
   const [voucherOpen, setVoucherOpen] = useState(false)
+  const [accountModalOpen, setAccountModalOpen] = useState(false)
   const { packs, owned, refillAt } = game.state
   const ownedList = Object.keys(owned)
     .map((id) => MEMBERS_BY_ID.get(Number(id)))
@@ -164,21 +169,43 @@ export function Home({ game, unlockedAchievements, totalAchievements }: { game: 
 
       {/* stat tiles */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10 }}>
-        <button
-          type="button"
-          onClick={game.goCollection}
-          style={{ ...tile, textAlign: 'left', cursor: 'pointer' }}
-          aria-label={t('openCollectionAria')}
-        >
-          <div style={{ fontFamily: MONO, fontSize: 9, letterSpacing: '.16em', color: '#5C7391' }}>{t('collected')}</div>
-          <div style={{ display: 'flex', alignItems: 'baseline', gap: 4, marginTop: 3 }}>
-            <span style={{ fontFamily: AB, fontSize: 26, lineHeight: 1, color: '#EAF2FF' }}>{ownedCount}</span>
-            <span style={{ fontFamily: MONO, fontSize: 11, color: '#5C7391' }}>/ {total}</span>
-          </div>
-          <div style={{ marginTop: 9, height: 5, borderRadius: 99, background: 'rgba(234,242,255,.12)', overflow: 'hidden' }}>
-            <div style={{ width: `${progress}%`, height: '100%', background: 'linear-gradient(90deg,#FFC53D,#FF3D8B)' }} />
-          </div>
-        </button>
+        <div style={{ position: 'relative' }}>
+          <button
+            type="button"
+            onClick={game.goCollection}
+            style={{ ...tile, width: '100%', textAlign: 'left', cursor: 'pointer', boxSizing: 'border-box' }}
+            aria-label={t('openCollectionAria')}
+          >
+            <div style={{ fontFamily: MONO, fontSize: 9, letterSpacing: '.16em', color: '#5C7391' }}>{t('collected')}</div>
+            <div style={{ display: 'flex', alignItems: 'baseline', gap: 4, marginTop: 3 }}>
+              <span style={{ fontFamily: AB, fontSize: 26, lineHeight: 1, color: '#EAF2FF' }}>{ownedCount}</span>
+              <span style={{ fontFamily: MONO, fontSize: 11, color: '#5C7391' }}>/ {total}</span>
+            </div>
+            <div style={{ marginTop: 9, height: 5, borderRadius: 99, background: 'rgba(234,242,255,.12)', overflow: 'hidden' }}>
+              <div style={{ width: `${progress}%`, height: '100%', background: 'linear-gradient(90deg,#FFC53D,#FF3D8B)' }} />
+            </div>
+          </button>
+          <button
+            type="button"
+            onClick={() => setAccountModalOpen(true)}
+            aria-label={isAnonymous ? t('accountLinkAria') : t('accountLinkedAria')}
+            style={{
+              position: 'absolute',
+              top: 8,
+              right: 8,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              width: 38,
+              height: 38,
+              borderRadius: 999,
+              background: 'rgba(12,20,32,.92)',
+              border: isAnonymous ? '1px solid rgba(234,242,255,.14)' : '1px solid rgba(47,211,196,.45)',
+            }}
+          >
+            <CloudSyncIcon size={22} color={isAnonymous ? '#5C7391' : '#2FD3C4'} />
+          </button>
+        </div>
         <button
           type="button"
           onClick={() => best && setOpenCardMember(best)}
@@ -254,6 +281,7 @@ export function Home({ game, unlockedAchievements, totalAchievements }: { game: 
 
       <CardModal member={openCardMember} onClose={() => setOpenCardMember(null)} />
       <VoucherModal open={voucherOpen} onClose={() => setVoucherOpen(false)} game={game} />
+      <AccountLinkModal open={accountModalOpen} onClose={() => setAccountModalOpen(false)} />
     </div>
   )
 }

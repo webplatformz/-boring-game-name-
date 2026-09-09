@@ -9,4 +9,8 @@ if (!url || !publishableKey) {
   )
 }
 
-export const supabase = createClient(url, publishableKey)
+// linkIdentity()'s Google OAuth round-trip returns via a `?code=` callback,
+// which supabase-js only accepts when the client is configured for the PKCE
+// flow — the default 'implicit' flow rejects it as a flow-type mismatch and
+// silently drops the session, leaving the browser signed in anonymously.
+export const supabase = createClient(url, publishableKey, { auth: { flowType: 'pkce' } })
