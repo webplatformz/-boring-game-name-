@@ -23,6 +23,18 @@ const content: Record<Language, UpdatesCopy> = {
     intro: 'Short notes about new features, improvements, and other news from Bundeshaus Pack.',
     items: [
       {
+        id: '2026-09-09-vote-videos',
+        date: '2026-09-09',
+        title: 'Two vote explainer videos on Home',
+        body: 'Official Federal Council videos for the 27 September 2026 votes — the Neutrality Initiative and the Food Sovereignty Initiative — are now on Home. Watch each one in full to earn 5 packs, once per video.',
+      },
+      {
+        id: '2026-09-09-google-link',
+        date: '2026-09-09',
+        title: 'Link a Google account',
+        body: 'Tap the cloud icon on Home to link a Google account and carry your packs, collection, and progress to any other browser or device. Linking only confirms it’s you — your name and photo are never stored.',
+      },
+      {
         id: '2026-09-09-account-save',
         date: '2026-09-09',
         title: 'Progress now saves to your account',
@@ -47,6 +59,18 @@ const content: Record<Language, UpdatesCopy> = {
     title: 'Neuigkeiten',
     intro: 'Kurze Meldungen zu neuen Funktionen, Verbesserungen und weiteren Neuigkeiten rund um Bundeshaus Pack.',
     items: [
+      {
+        id: '2026-09-09-vote-videos',
+        date: '2026-09-09',
+        title: 'Zwei Erklärvideos zu den Abstimmungen auf der Startseite',
+        body: 'Offizielle Videos des Bundesrates zu den Abstimmungen vom 27. September 2026 – Neutralitätsinitiative und Ernährungsinitiative – sind jetzt auf der Startseite. Schau jedes Video vollständig an und erhalte pro Video 5 Packs.',
+      },
+      {
+        id: '2026-09-09-google-link',
+        date: '2026-09-09',
+        title: 'Google-Konto verknüpfen',
+        body: 'Tippe auf das Cloud-Symbol auf der Startseite, um ein Google-Konto zu verknüpfen und deine Packs, Sammlung und Fortschritte auf einen anderen Browser oder ein anderes Gerät zu übertragen. Die Verknüpfung bestätigt nur, dass du es bist – dein Name und Foto werden nicht gespeichert.',
+      },
       {
         id: '2026-09-09-account-save',
         date: '2026-09-09',
@@ -73,6 +97,18 @@ const content: Record<Language, UpdatesCopy> = {
     intro: 'De brèves nouvelles sur les fonctionnalités, les améliorations et les autres actualités de Bundeshaus Pack.',
     items: [
       {
+        id: '2026-09-09-vote-videos',
+        date: '2026-09-09',
+        title: 'Deux vidéos explicatives sur les votations sur l’accueil',
+        body: 'Les vidéos officielles du Conseil fédéral pour les votations du 27 septembre 2026 — l’initiative sur la neutralité et l’initiative pour la souveraineté alimentaire — sont maintenant sur l’accueil. Regarde chaque vidéo en entier pour gagner 5 packs, une fois par vidéo.',
+      },
+      {
+        id: '2026-09-09-google-link',
+        date: '2026-09-09',
+        title: 'Lier un compte Google',
+        body: 'Touche l’icône nuage sur l’accueil pour lier un compte Google et transférer tes packs, ta collection et ta progression vers un autre navigateur ou appareil. La liaison confirme seulement ton identité — ton nom et ta photo ne sont jamais enregistrés.',
+      },
+      {
         id: '2026-09-09-account-save',
         date: '2026-09-09',
         title: 'Ta progression est désormais liée à ton compte',
@@ -98,6 +134,18 @@ const content: Record<Language, UpdatesCopy> = {
     intro: 'Brevi notizie su nuove funzionalità, miglioramenti e altre novità di Bundeshaus Pack.',
     items: [
       {
+        id: '2026-09-09-vote-videos',
+        date: '2026-09-09',
+        title: 'Due video esplicativi sulle votazioni nella Home',
+        body: 'I video ufficiali del Consiglio federale per le votazioni del 27 settembre 2026 — l’iniziativa sulla neutralità e l’iniziativa per la sicurezza alimentare — sono ora nella Home. Guarda ogni video per intero per ottenere 5 pack, una volta per video.',
+      },
+      {
+        id: '2026-09-09-google-link',
+        date: '2026-09-09',
+        title: 'Collega un account Google',
+        body: 'Tocca l’icona della nuvola nella Home per collegare un account Google e portare i tuoi pack, la collezione e i progressi su un altro browser o dispositivo. Il collegamento conferma solo che sei tu — il tuo nome e la tua foto non vengono mai salvati.',
+      },
+      {
         id: '2026-09-09-account-save',
         date: '2026-09-09',
         title: 'I tuoi progressi sono ora salvati nel tuo account',
@@ -122,6 +170,18 @@ const content: Record<Language, UpdatesCopy> = {
     title: 'Novitads',
     intro: 'Curtas infurmaziuns davart novas funcziuns, meglieraziuns ed autras novitads da Bundeshaus Pack.',
     items: [
+      {
+        id: '2026-09-09-vote-videos',
+        date: '2026-09-09',
+        title: 'Dus videos explicativs davart las votaziuns sin la Home',
+        body: 'Ils videos uffizials dal Cussegl federal per las votaziuns dals 27 da settember 2026 – l’iniziativa da neutralitad e l’iniziativa per la segirezza da victualias – èn ussa sin la Home. Guarda mintga video cumplettamain per survegnir 5 packs, ina giada per video.',
+      },
+      {
+        id: '2026-09-09-google-link',
+        date: '2026-09-09',
+        title: 'Colliar in account Google',
+        body: 'Tutga sin l’icona da nivel sin la Home per colliar in account Google e transferir tes packs, tia collecziun e tes progress en in auter browser u apparat. La colliaziun conferma mo tia identitad – tes num e tia foto na vegnan mai memorisads.',
+      },
       {
         id: '2026-09-09-account-save',
         date: '2026-09-09',
