@@ -13,11 +13,10 @@ import { drawPack, drawRarityPack, drawTradePackCard, getNextRarity } from './pa
 import {
   type CampaignRecord,
   type CampaignSnapshot,
+  DEFAULT_CAMPAIGN_RECORD,
   type DebateExhaustion,
   loadRedeemedVouchers,
-  loadSave,
   MAX_AUTOMATIC_PACKS,
-  persist,
   persistRedeemedVouchers,
   REFILL_INTERVAL_MS,
   type SaveState,
@@ -26,6 +25,7 @@ import {
 } from './storage'
 import { reconcilePackRefill } from './packRefill'
 import { verifyVoucherCode } from './vouchers'
+import { fetchOrCreateSave, persistRemoteSave } from './remoteSave'
 
 const AUTOMATIC_REFILL_RULES = {
   maxPacks: MAX_AUTOMATIC_PACKS,
@@ -71,21 +71,24 @@ export interface GameState {
   lastPackWasTrade: boolean
   /** Successful trade-ins executed this session; achievement tracking watches this. */
   tradesExecuted: number
+  /** False until the account's save has been fetched (or created) from Supabase. */
+  ready: boolean
 }
 
-const save = loadSave()
-
-const INITIAL: GameState = {
+// Rendered (behind an App-level loading gate) until the async fetch-or-create
+// below resolves — no screen is actually shown while `ready` is false, so
+// these zero values are never visible.
+const LOADING_STATE: GameState = {
   screen: 'home',
-  packs: save.packs,
-  refillAt: save.refillAt,
-  owned: save.owned,
-  cardsRevealed: save.cardsRevealed,
-  packsOpened: save.packsOpened,
-  regularPacksOpened: save.regularPacksOpened,
-  campaign: save.campaign,
-  debateExhaustion: save.debateExhaustion,
-  campaignRecord: save.campaignRecord,
+  packs: 0,
+  refillAt: null,
+  owned: {},
+  cardsRevealed: 0,
+  packsOpened: 0,
+  regularPacksOpened: 0,
+  campaign: null,
+  debateExhaustion: {},
+  campaignRecord: DEFAULT_CAMPAIGN_RECORD,
   pack: [],
   revealIdx: 0,
   drag: 0,
@@ -99,6 +102,36 @@ const INITIAL: GameState = {
   lastPackMembers: [],
   lastPackWasTrade: false,
   tradesExecuted: 0,
+  ready: false,
+}
+
+function createInitialState(save: SaveState): GameState {
+  return {
+    screen: 'home',
+    packs: save.packs,
+    refillAt: save.refillAt,
+    owned: save.owned,
+    cardsRevealed: save.cardsRevealed,
+    packsOpened: save.packsOpened,
+    regularPacksOpened: save.regularPacksOpened,
+    campaign: save.campaign,
+    debateExhaustion: save.debateExhaustion,
+    campaignRecord: save.campaignRecord,
+    pack: [],
+    revealIdx: 0,
+    drag: 0,
+    dragging: false,
+    faceUp: false,
+    outgoing: null,
+    outgoingDrag: 0,
+    ripped: false,
+    grown: false,
+    packCompletionSeq: 0,
+    lastPackMembers: [],
+    lastPackWasTrade: false,
+    tradesExecuted: 0,
+    ready: true,
+  }
 }
 
 export type VoucherRedemptionResult =
@@ -161,10 +194,27 @@ export interface Game {
   }
 }
 
-export function useGame(): Game {
-  const [state, setState] = useState<GameState>(INITIAL)
+export function useGame(userId: string): Game {
+  const [state, setState] = useState<GameState>(LOADING_STATE)
   const stateRef = useRef(state)
   stateRef.current = state
+
+  useEffect(() => {
+    let cancelled = false
+    fetchOrCreateSave(userId)
+      .then((bundle) => {
+        if (cancelled) return
+        const next = createInitialState(bundle.saveState)
+        stateRef.current = next
+        setState(next)
+      })
+      .catch((err: unknown) => {
+        console.error('Failed to load save from Supabase:', err)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [userId])
 
   const updateState = useCallback(
     (update: GameState | ((current: GameState) => GameState)): GameState => {
@@ -204,13 +254,11 @@ export function useGame(): Game {
   const advanceLockedUntil = useRef(0)
 
   const commitCampaignState = useCallback((next: GameState): CampaignWriteResult => {
-    if (!persist(toSaveState(next))) {
-      return { ok: false, error: 'storage-unavailable' }
-    }
+    persistRemoteSave(userId, toSaveState(next))
     stateRef.current = next
     updateState(next)
     return { ok: true }
-  }, [updateState])
+  }, [updateState, userId])
 
   const after = useCallback((ms: number, fn: () => void) => {
     const id = setTimeout(fn, ms)
@@ -274,7 +322,7 @@ export function useGame(): Game {
           ? (s.refillAt ?? Date.now() + REFILL_INTERVAL_MS)
           : null
       }
-      persist(toSaveState({
+      persistRemoteSave(userId, toSaveState({
         ...s,
         owned,
         packs,
@@ -306,7 +354,7 @@ export function useGame(): Game {
         lastPackWasTrade: (s.isTradePack || s.isVoucherPack) ?? false,
       }
     })
-  }, [updateState])
+  }, [updateState, userId])
 
   const grantBonusPacks = useCallback((count: number) => {
     if (count <= 0) return
@@ -317,14 +365,14 @@ export function useGame(): Game {
         Date.now(),
         AUTOMATIC_REFILL_RULES,
       )
-      persist(toSaveState({
+      persistRemoteSave(userId, toSaveState({
         ...s,
         packs,
         refillAt,
       }))
       return { ...s, packs, refillAt }
     })
-  }, [updateState])
+  }, [updateState, userId])
 
   // Tick once a second to keep the countdown live and catch up every elapsed
   // interval at once after a suspended tab resumes.
@@ -340,7 +388,7 @@ export function useGame(): Game {
             Date.now(),
             AUTOMATIC_REFILL_RULES,
           )
-          persist(toSaveState({
+          persistRemoteSave(userId, toSaveState({
             ...s,
             packs,
             refillAt,
@@ -351,7 +399,7 @@ export function useGame(): Game {
       })
     }, 1000)
     return () => clearInterval(id)
-  }, [state.refillAt, updateState])
+  }, [state.refillAt, updateState, userId])
 
   const advance = useCallback((releaseDrag = stateRef.current.drag) => {
     const s = stateRef.current
@@ -568,7 +616,7 @@ export function useGame(): Game {
       }
 
       const pack = drawTradePackCard(targetRarity)
-      persist(toSaveState({
+      persistRemoteSave(userId, toSaveState({
         ...current,
         owned: currentOwned,
       }))
@@ -591,7 +639,7 @@ export function useGame(): Game {
       after(30, () => patch({ grown: true }))
       after(30 + PACK_GROW_MS + 160, rip)
     },
-    [patch, after, rip],
+    [patch, after, rip, userId],
   )
 
   const redeemVoucher = useCallback(
@@ -612,7 +660,7 @@ export function useGame(): Game {
           Date.now(),
           AUTOMATIC_REFILL_RULES,
         )
-        persist(toSaveState({
+        persistRemoteSave(userId, toSaveState({
           ...s,
           packs,
           refillAt,
@@ -627,7 +675,7 @@ export function useGame(): Game {
         if (s.refillAt == null) return { ok: false, reason: 'no-timer' }
         const packs = Math.max(s.packs, MAX_AUTOMATIC_PACKS)
         const refillAt = null
-        persist(toSaveState({
+        persistRemoteSave(userId, toSaveState({
           ...s,
           packs,
           refillAt,
@@ -659,7 +707,7 @@ export function useGame(): Game {
       after(30 + PACK_GROW_MS + 160, rip)
       return { ok: true, type }
     },
-    [patch, after, rip],
+    [patch, after, rip, userId],
   )
 
   // ── swipe / tap on the top reveal card ──

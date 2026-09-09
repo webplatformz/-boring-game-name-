@@ -1,6 +1,8 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { useGame } from './game/useGame'
-import type { Screen } from './game/useGame'
+import type { Game, Screen } from './game/useGame'
+import { useAuth } from './auth/AuthProvider'
+import { AccountGate } from './components/AccountGate'
 import { useDebate } from './game/useDebate'
 import { useAchievements } from './game/useAchievements'
 import { recordLegalPageOpened, LEGAL_PAGES } from './game/achievements'
@@ -41,7 +43,19 @@ function screenFromHash(): Screen | null {
 }
 
 export function App() {
-  const game = useGame()
+  const auth = useAuth()
+  if (auth.status === 'loading') return <AccountGate />
+  if (auth.status === 'error' || !auth.user) return <AccountGate error={auth.error ?? 'unknown'} />
+  return <GameApp userId={auth.user.id} />
+}
+
+function GameApp({ userId }: { userId: string }) {
+  const game = useGame(userId)
+  if (!game.state.ready) return <AccountGate />
+  return <ReadyApp game={game} />
+}
+
+function ReadyApp({ game }: { game: Game }) {
   const debate = useDebate(game.debateCampaign)
   const achievements = useAchievements(
     game,
