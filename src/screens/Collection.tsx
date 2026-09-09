@@ -5,7 +5,8 @@ import type { Member } from '../data/members'
 import type { RarityKey } from '../theme'
 import { TIERS, RARITY_ORDER, partyColors } from '../theme'
 import type { SortKey } from '../game/storage'
-import { loadPrefs, persistPrefs } from '../game/storage'
+import { DEFAULT_PREFS } from '../game/storage'
+import { getCachedBundle, getCachedUserId, persistRemotePrefs } from '../game/remoteSave'
 import { Flag } from '../components/Flag'
 import { CardModal } from '../components/CardModal'
 import { compactMoney } from '../components/DisclosureStat'
@@ -86,7 +87,7 @@ export function Collection({ game }: { game: Game }) {
   const { t, rarity, party, cantonName } = useI18n()
   // Read once per mount so the chips come back exactly as they were left,
   // including after switching tabs (which unmounts this screen).
-  const [savedPrefs] = useState(loadPrefs)
+  const [savedPrefs] = useState(() => getCachedBundle()?.prefs ?? DEFAULT_PREFS)
   const [sortKey, setSortKey] = useState<SortKey>(savedPrefs.sortKey)
   const [sortDir, setSortDir] = useState<-1 | 1>(savedPrefs.sortDir) // -1 = desc, 1 = asc
   const [selectedRarities, setSelectedRarities] = useState<Set<RarityKey>>(new Set(savedPrefs.rarities))
@@ -99,7 +100,9 @@ export function Collection({ game }: { game: Game }) {
   const [selectedParties, setSelectedParties] = useState<Set<string>>(new Set(savedPrefs.parties))
 
   useEffect(() => {
-    persistPrefs({
+    const userId = getCachedUserId()
+    if (!userId) return
+    persistRemotePrefs(userId, {
       sortKey,
       sortDir,
       rarities: [...selectedRarities],

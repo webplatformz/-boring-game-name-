@@ -9,16 +9,13 @@ import { RARITY_ORDER } from '../theme'
 import type { Language } from '../i18n'
 import { LANGUAGES } from '../i18n'
 import type { TranslationKey } from '../i18n'
-import {
-  DEFAULT_ACHIEVEMENT_PROGRESS,
-  loadAchievementProgress,
-  persistAchievementProgress,
-} from './storage'
+import { DEFAULT_ACHIEVEMENT_PROGRESS } from './storage'
 import type {
   AchievementProgress,
   CampaignRecord,
   DebateRecord,
 } from './storage'
+import { persistRemoteAchievements } from './remoteSave'
 
 export type AchievementCategory =
   | 'collection'
@@ -480,8 +477,8 @@ export function getAchievementRewardPacks(achievement: AchievementDef): number {
 
 type Listener = () => void
 
-function loadCurrentAchievementProgress(): AchievementProgress {
-  const loaded = loadAchievementProgress()
+/** Resets an expired daily-login streak against today's date. */
+function applyStreakReset(loaded: AchievementProgress): AchievementProgress {
   const today = todayLocalDate()
   const streakStillActive =
     loaded.streakLastDate === today ||
@@ -489,21 +486,27 @@ function loadCurrentAchievementProgress(): AchievementProgress {
   if (streakStillActive || (loaded.streakCurrent === 0 && (loaded.repeatCycleCompletions['daily-login-7'] ?? 0) === 0)) {
     return loaded
   }
-  const normalized = {
+  return {
     ...loaded,
     streakCurrent: 0,
     repeatCycleCompletions: { ...loaded.repeatCycleCompletions, 'daily-login-7': 0 },
   }
-  persistAchievementProgress(normalized)
-  return normalized
 }
 
-let progress: AchievementProgress = loadCurrentAchievementProgress()
+let progress: AchievementProgress = DEFAULT_ACHIEVEMENT_PROGRESS
+let currentUserId: string | null = null
 let listeners: Listener[] = []
+
+/** Hydrates this module-level store from a freshly fetched/created account row. */
+export function initAchievementsForUser(userId: string, remote: AchievementProgress): void {
+  currentUserId = userId
+  progress = applyStreakReset(remote)
+  for (const listener of listeners) listener()
+}
 
 function setProgress(next: AchievementProgress): void {
   progress = next
-  persistAchievementProgress(next)
+  if (currentUserId) persistRemoteAchievements(currentUserId, next)
   for (const listener of listeners) listener()
 }
 

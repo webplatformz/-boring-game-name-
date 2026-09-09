@@ -4,7 +4,8 @@ import { RARITY_ORDER } from '../theme'
 import type { DebateAction } from './debate'
 import { pickOpponentFrom } from './debateMatch'
 import type { DebateRecord } from './storage'
-import { loadDebateRecord, persistDebateRecord } from './storage'
+import { DEFAULT_DEBATE_RECORD } from './storage'
+import { getCachedBundle, getCachedUserId, persistRemoteDebateRecord } from './remoteSave'
 import {
   useDuelSession,
   type DuelSessionController,
@@ -20,8 +21,8 @@ export interface TrainingDebateController {
 }
 
 export function useTrainingDebate(): TrainingDebateController {
-  const [record, setRecord] = useState<DebateRecord>(() =>
-    loadDebateRecord(),
+  const [record, setRecord] = useState<DebateRecord>(
+    () => getCachedBundle()?.debateRecord ?? DEFAULT_DEBATE_RECORD,
   )
   const recordRef = useRef(record)
   recordRef.current = record
@@ -41,7 +42,8 @@ export function useTrainingDebate(): TrainingDebateController {
       majorityWins,
       turnLimitWins,
     }
-    persistDebateRecord(next)
+    const userId = getCachedUserId()
+    if (userId) persistRemoteDebateRecord(userId, next)
     recordRef.current = next
     setRecord(next)
   }, [])

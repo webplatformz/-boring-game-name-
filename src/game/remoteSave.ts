@@ -56,6 +56,23 @@ function bundleFromLocal(): RemoteSaveBundle {
   }
 }
 
+// Consumers outside the useGame tree (useTrainingDebate, Collection's sort/
+// filter prefs) need the same bundle without re-fetching or being threaded
+// through several hook layers. Since there's only ever one active account per
+// tab, caching the last fetch here is simpler than prop-drilling it down —
+// by the time those consumers mount, App only renders them once game.state
+// .ready is true, which is only after this cache has been populated.
+let cachedUserId: string | null = null
+let cachedBundle: RemoteSaveBundle | null = null
+
+export function getCachedUserId(): string | null {
+  return cachedUserId
+}
+
+export function getCachedBundle(): RemoteSaveBundle | null {
+  return cachedBundle
+}
+
 /**
  * Loads a player's saves row, creating one (seeded from this browser's
  * current localStorage state) if this account has never had one — the
@@ -69,7 +86,12 @@ export async function fetchOrCreateSave(userId: string): Promise<RemoteSaveBundl
     .maybeSingle()
 
   if (error) throw error
-  if (data) return bundleFromRow(data as SavesRow)
+  if (data) {
+    const bundle = bundleFromRow(data as SavesRow)
+    cachedUserId = userId
+    cachedBundle = bundle
+    return bundle
+  }
 
   const bundle = bundleFromLocal()
   const { error: insertError } = await supabase.from('saves').insert({
@@ -84,6 +106,8 @@ export async function fetchOrCreateSave(userId: string): Promise<RemoteSaveBundl
 
   await supabase.from('profiles').upsert({ id: userId }, { onConflict: 'id' })
 
+  cachedUserId = userId
+  cachedBundle = bundle
   return bundle
 }
 
@@ -95,5 +119,49 @@ export function persistRemoteSave(userId: string, state: SaveState): void {
     .eq('user_id', userId)
     .then(({ error }) => {
       if (error) console.error('Failed to persist save to Supabase:', error.message)
+    })
+}
+
+/** Fire-and-forget update of the achievements portion of a player's row. */
+export function persistRemoteAchievements(userId: string, progress: AchievementProgress): void {
+  supabase
+    .from('saves')
+    .update({ achievements: progress, updated_at: new Date().toISOString() })
+    .eq('user_id', userId)
+    .then(({ error }) => {
+      if (error) console.error('Failed to persist achievements to Supabase:', error.message)
+    })
+}
+
+/** Fire-and-forget update of the debate record portion of a player's row. */
+export function persistRemoteDebateRecord(userId: string, record: DebateRecord): void {
+  supabase
+    .from('saves')
+    .update({ debate_record: record, updated_at: new Date().toISOString() })
+    .eq('user_id', userId)
+    .then(({ error }) => {
+      if (error) console.error('Failed to persist debate record to Supabase:', error.message)
+    })
+}
+
+/** Fire-and-forget update of the redeemed-vouchers portion of a player's row. */
+export function persistRemoteRedeemedVouchers(userId: string, redeemed: Set<string>): void {
+  supabase
+    .from('saves')
+    .update({ redeemed_vouchers: [...redeemed], updated_at: new Date().toISOString() })
+    .eq('user_id', userId)
+    .then(({ error }) => {
+      if (error) console.error('Failed to persist redeemed vouchers to Supabase:', error.message)
+    })
+}
+
+/** Fire-and-forget update of the collection-prefs portion of a player's row. */
+export function persistRemotePrefs(userId: string, prefs: CollectionPrefs): void {
+  supabase
+    .from('saves')
+    .update({ preferences: prefs, updated_at: new Date().toISOString() })
+    .eq('user_id', userId)
+    .then(({ error }) => {
+      if (error) console.error('Failed to persist collection prefs to Supabase:', error.message)
     })
 }

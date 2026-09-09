@@ -15,9 +15,7 @@ import {
   type CampaignSnapshot,
   DEFAULT_CAMPAIGN_RECORD,
   type DebateExhaustion,
-  loadRedeemedVouchers,
   MAX_AUTOMATIC_PACKS,
-  persistRedeemedVouchers,
   REFILL_INTERVAL_MS,
   type SaveState,
   syncMemberScoreCache,
@@ -25,7 +23,8 @@ import {
 } from './storage'
 import { reconcilePackRefill } from './packRefill'
 import { verifyVoucherCode } from './vouchers'
-import { fetchOrCreateSave, persistRemoteSave } from './remoteSave'
+import { fetchOrCreateSave, persistRemoteSave, persistRemoteRedeemedVouchers } from './remoteSave'
+import { initAchievementsForUser } from './achievements'
 
 const AUTOMATIC_REFILL_RULES = {
   maxPacks: MAX_AUTOMATIC_PACKS,
@@ -198,12 +197,15 @@ export function useGame(userId: string): Game {
   const [state, setState] = useState<GameState>(LOADING_STATE)
   const stateRef = useRef(state)
   stateRef.current = state
+  const redeemedVouchersRef = useRef<Set<string>>(new Set())
 
   useEffect(() => {
     let cancelled = false
     fetchOrCreateSave(userId)
       .then((bundle) => {
         if (cancelled) return
+        redeemedVouchersRef.current = bundle.redeemedVouchers
+        initAchievementsForUser(userId, bundle.achievements)
         const next = createInitialState(bundle.saveState)
         stateRef.current = next
         setState(next)
@@ -650,7 +652,7 @@ export function useGame(userId: string): Game {
       const s = stateRef.current
       const { type, rarity, amount } = result.payload
 
-      const redeemed = loadRedeemedVouchers()
+      const redeemed = redeemedVouchersRef.current
       if (redeemed.has(result.nonce)) return { ok: false, reason: 'already-redeemed' }
 
       if (type === 'refill') {
@@ -666,7 +668,7 @@ export function useGame(userId: string): Game {
           refillAt,
         }))
         redeemed.add(result.nonce)
-        persistRedeemedVouchers(redeemed)
+        persistRemoteRedeemedVouchers(userId, redeemed)
         patch({ packs, refillAt })
         return { ok: true, type, packs }
       }
@@ -681,7 +683,7 @@ export function useGame(userId: string): Game {
           refillAt,
         }))
         redeemed.add(result.nonce)
-        persistRedeemedVouchers(redeemed)
+        persistRemoteRedeemedVouchers(userId, redeemed)
         patch({ packs, refillAt })
         return { ok: true, type }
       }
@@ -690,7 +692,7 @@ export function useGame(userId: string): Game {
       // "doesn't consume regular packs" treatment as a trade-in pack.
       const rarityPack = drawRarityPack(rarity as RarityKey)
       redeemed.add(result.nonce)
-      persistRedeemedVouchers(redeemed)
+      persistRemoteRedeemedVouchers(userId, redeemed)
       patch({
         screen: 'tear',
         ripped: false,
