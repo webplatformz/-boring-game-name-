@@ -5,6 +5,9 @@ dist-ssr
 .DS_Store
 .vite
 
+#Test results
+/test-results/*
+
 # TypeScript build cache
 *.tsbuildinfo
 

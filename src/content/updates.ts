@@ -23,6 +23,12 @@ const content: Record<Language, UpdatesCopy> = {
     intro: 'Short notes about new features, improvements, and other news from Bundeshaus Pack.',
     items: [
       {
+        id: '2026-09-09-account-save',
+        date: '2026-09-09',
+        title: 'Progress now saves to your account',
+        body: 'Packs, your collection, achievements, and Debate results are now stored on your account instead of just this browser, created automatically the moment you arrive—no sign-in required.',
+      },
+      {
         id: '2026-08-29-campaign-mode',
         date: '2026-08-29',
         title: 'Campaign mode arrives',
@@ -41,6 +47,12 @@ const content: Record<Language, UpdatesCopy> = {
     title: 'Neuigkeiten',
     intro: 'Kurze Meldungen zu neuen Funktionen, Verbesserungen und weiteren Neuigkeiten rund um Bundeshaus Pack.',
     items: [
+      {
+        id: '2026-09-09-account-save',
+        date: '2026-09-09',
+        title: 'Dein Fortschritt wird jetzt im Konto gespeichert',
+        body: 'Packs, deine Sammlung, Erfolge und Debattenergebnisse werden jetzt in deinem Konto gespeichert statt nur in diesem Browser – es wird automatisch und ohne Anmeldung erstellt, sobald du die App öffnest.',
+      },
       {
         id: '2026-08-29-campaign-mode',
         date: '2026-08-29',
@@ -61,6 +73,12 @@ const content: Record<Language, UpdatesCopy> = {
     intro: 'De brèves nouvelles sur les fonctionnalités, les améliorations et les autres actualités de Bundeshaus Pack.',
     items: [
       {
+        id: '2026-09-09-account-save',
+        date: '2026-09-09',
+        title: 'Ta progression est désormais liée à ton compte',
+        body: 'Packs, collection, succès et résultats de Débat sont désormais enregistrés dans ton compte plutôt que dans ce seul navigateur – il est créé automatiquement dès ton arrivée, sans connexion requise.',
+      },
+      {
         id: '2026-08-29-campaign-mode',
         date: '2026-08-29',
         title: 'Le mode Campagne est arrivé',
@@ -80,6 +98,12 @@ const content: Record<Language, UpdatesCopy> = {
     intro: 'Brevi notizie su nuove funzionalità, miglioramenti e altre novità di Bundeshaus Pack.',
     items: [
       {
+        id: '2026-09-09-account-save',
+        date: '2026-09-09',
+        title: 'I tuoi progressi sono ora salvati nel tuo account',
+        body: 'Pack, collezione, obiettivi e risultati dei Dibattiti sono ora salvati nel tuo account invece che solo in questo browser: viene creato automaticamente non appena arrivi, senza bisogno di accesso.',
+      },
+      {
         id: '2026-08-29-campaign-mode',
         date: '2026-08-29',
         title: 'Arriva la modalità Campagna',
@@ -98,6 +122,12 @@ const content: Record<Language, UpdatesCopy> = {
     title: 'Novitads',
     intro: 'Curtas infurmaziuns davart novas funcziuns, meglieraziuns ed autras novitads da Bundeshaus Pack.',
     items: [
+      {
+        id: '2026-09-09-account-save',
+        date: '2026-09-09',
+        title: 'Tia collecziun vegn ussa memorisada en in account',
+        body: 'Pack, collecziun, success e resultats da Debatta vegnan ussa memorisads en tes account empè che mo en quest browser – el vegn creà automaticamain uschespert che ti arrivas, senza annunzia.',
+      },
       {
         id: '2026-08-29-campaign-mode',
         date: '2026-08-29',
